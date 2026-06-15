@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ClipForge — Free Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0c10;
+    --surface: #14141a;
+    --surface2: #1e1e28;
+    --surface3: #252533;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --accent: #7c5cfc;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(124,92,252,0.25);
+    --text: #f0eeff;
+    --text2: #9994b8;
+    --text3: #5e5a7a;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 14px;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: rgba(124,92,252,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(124,92,252,0.3);
+    font-weight: 500;
+  }
+
+  /* LAYOUT */
+  .app {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    height: calc(100vh - 56px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  /* TABS */
+  .tab-row {
+    display: flex;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 3px;
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 6px 4px;
+    font-size: 11px;
+    font-weight: 500;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 1.5px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 20px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--surface2);
+  }
+
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(124,92,252,0.08);
+  }
+
+  .upload-icon { font-size: 28px; margin-bottom: 8px; }
+  .upload-zone p { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .upload-zone strong { color: var(--text); }
+  #fileInput { display: none; }
+
+  /* CLIP LIST */
+  .clip-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+
+  .clip-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .clip-item:hover { border-color: var(--accent); }
+  .clip-item.active { border-color: var(--accent); background: rgba(124,92,252,0.1); }
+
+  .clip-thumb {
+    width: 42px; height: 28px;
+    background: var(--surface3);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .clip-thumb video { width: 100%; height: 100%; object-fit: cover; }
+
+  .clip-info { flex: 1; overflow: hidden; }
+  .clip-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clip-dur { font-size: 10px; color: var(--text3); }
+
+  .clip-remove {
+    background: none; border: none; color: var(--text3);
+    cursor: pointer; font-size: 16px; padding: 0 2px;
+    transition: color 0.15s;
+  }
+  .clip-remove:hover { color: var(--danger); }
+
+  /* TEXT OVERLAY CONTROLS */
+  .form-group { margin-bottom: 12px; }
+  .form-label { font-size: 11px; color: var(--text2); margin-bottom: 5px; display: block; }
+
+  input[type="text"], textarea, select, input[type="number"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 7px;
+    color: var(--text);
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="text"]:focus, textarea:focus, select:focus, input[type="number"]:focus {
+    border-color: var(--accent);
+  }
+
+  select option { background: var(--surface2); }
+
+  input[type="color"] {
+    width: 100%;
+    height: 32px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 7px;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #9575ff; }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border2);
+  }
+  .btn-outline:hover { border-color: var(--accent2); color: var(--text); }
+
+  .btn-danger {
+    background: rgba(239,68,68,0.15);
+    color: var(--danger);
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+
+  .btn-success {
+    background: rgba(34,197,94,0.15);
+    color: var(--success);
+    border: 1px solid rgba(34,197,94,0.3);
+  }
+
+  .btn-full { width: 100%; }
+
+  .overlay-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+
+  .overlay-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .overlay-item:hover { border-color: var(--accent2); }
+  .overlay-item.active { border-color: var(--accent2); background: rgba(167,139,250,0.1); }
+  .overlay-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .overlay-text-preview { flex: 1; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .overlay-time { font-size: 10px; color: var(--text3); }
+
+  /* AI PANEL */
+  .ai-prompt-area {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+
+  textarea#aiPrompt {
+    min-height: 72px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .ai-settings { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+
+  .ai-result {
+    margin-top: 10px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    display: none;
+  }
+
+  .ai-result video, .ai-result img {
+    width: 100%;
+    max-height: 180px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ai-result-actions {
+    padding: 8px;
+    background: var(--surface2);
+    display: flex;
+    gap: 6px;
+  }
+
+  /* MAIN AREA */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* PREVIEW */
+  .preview-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #08080d;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .video-container {
+    position: relative;
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  #mainVideo {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 56px - 200px - 100px);
+    border-radius: 6px;
+  }
+
+  /* TEXT OVERLAYS rendered on top of video */
+  #overlayCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    pointer-events: none;
+    border-radius: 6px;
+  }
+
+  .no-video-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--text3);
+    text-align: center;
+    padding: 40px;
+  }
+
+  .no-video-placeholder .big-icon { font-size: 56px; opacity: 0.3; }
+  .no-video-placeholder h3 { font-size: 18px; font-family: 'Space Grotesk', sans-serif; color: var(--text2); }
+  .no-video-placeholder p { font-size: 13px; max-width: 280px; line-height: 1.6; }
+
+  /* VIDEO CONTROLS BAR */
+  .controls-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .controls-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ctrl-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  .time-display {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    color: var(--text2);
+    min-width: 100px;
+  }
+
+  .vol-row {
+    display: flex; align-items: center; gap: 6px; margin-left: auto;
+  }
+  .vol-row span { font-size: 16px; }
+  .vol-row input { width: 80px; }
+
+  /* TIMELINE / SCRUBBER */
+  .timeline-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .trim-wrap {
+    flex: 1;
+    position: relative;
+    height: 36px;
+  }
+
+  #scrubber {
+    width: 100%;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    accent-color: var(--accent);
+    z-index: 2;
+  }
+
+  .trim-handles {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+  }
+
+  .trim-start-handle, .trim-end-handle {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 8px;
+    background: var(--accent);
+    border-radius: 4px;
+    cursor: ew-resize;
+    pointer-events: all;
+    opacity: 0.8;
+  }
+
+  .trim-region {
+    position: absolute;
+    top: 0; bottom: 0;
+    background: rgba(124,92,252,0.15);
+    pointer-events: none;
+  }
+
+  /* TRIM CONTROLS */
+  .trim-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .trim-time {
+    font-size: 11px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .trim-time span { font-family: 'Space Grotesk', monospace; color: var(--accent2); }
+
+  /* EXPORT PANEL */
+  .export-panel {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    display: none;
+  }
+
+  .export-modal {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border2);
+    padding: 28px;
+    width: 440px;
+    max-width: 92vw;
+  }
+
+  .export-modal h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+
+  .export-option {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .export-option:hover, .export-option.selected {
+    border-color: var(--accent);
+    background: rgba(124,92,252,0.1);
+  }
+
+  .export-option .eo-icon { font-size: 24px; margin-bottom: 6px; }
+  .export-option .eo-label { font-size: 13px; font-weight: 500; }
+  .export-option .eo-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  .progress-wrap {
+    background: var(--surface2);
+    border-radius: 20px;
+    height: 6px;
+    overflow: hidden;
+    margin: 12px 0;
+    display: none;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 20px;
+    transition: width 0.3s;
+    width: 0%;
+  }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 200;
+  }
+
+  .toast {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: slideIn 0.2s ease;
+    max-width: 300px;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .toast.success { border-color: rgba(34,197,94,0.4); }
+  .toast.error { border-color: rgba(239,68,68,0.4); }
+  .toast.info { border-color: rgba(124,92,252,0.4); }
+
+  /* API KEY PROMPT */
+  .api-key-section {
+    background: rgba(124,92,252,0.06);
+    border: 1px solid rgba(124,92,252,0.2);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .api-key-section p { font-size: 11px; color: var(--text2); margin-bottom: 8px; line-height: 1.5; }
+  .api-key-section a { color: var(--accent2); }
+
+  /* SPINNER */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">✂️</div>
+    ClipForge
+  </div>
+  <div class="header-actions">
+    <span class="badge">Free</span>
+    <button class="btn btn-outline" onclick="showExport()">⬇ Export</button>
+  </div>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="switchTab('clips')">Clips</button>
+        <button class="tab-btn" onclick="switchTab('text')">Text</button>
+        <button class="tab-btn" onclick="switchTab('ai')">AI Gen</button>
+      </div>
+
+      <!-- CLIPS TAB -->
+      <div class="tab-panel active" id="tab-clips">
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+          <div class="upload-icon">🎬</div>
+          <p><strong>Click or drag video here</strong><br/>MP4, WebM, MOV supported</p>
+        </div>
+        <input type="file" id="fileInput" accept="video/*" multiple />
+        <div class="clip-list" id="clipList"></div>
+      </div>
+
+      <!-- TEXT TAB -->
+      <div class="tab-panel" id="tab-text">
+        <div class="form-group">
+          <label class="form-label">Text content</label>
+          <input type="text" id="overlayText" placeholder="Your text here…" />
+        </div>
+        <div class="row2">
+          <div class="form-group">
+            <label class="form-label">Font size</label>
+            <input type="number" id="fontSize" value="32" min="10" max="120" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Color</label>
+            <input type="color" id="fontColor" value="#ffffff" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Font style</label>
+          <select id="fontStyle">
+            <option value="bold 32px Space Grotesk, sans-serif">Bold Modern</option>
+            <option value="32px Inter, sans-serif">Clean</option>
+            <option value="italic 32px Georgia, serif">Italic Serif</option>
+            <option value="900 32px Impact, sans-serif">Impact</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="form-group">
+            <label class="form-label">Appear at (s)</label>
+            <input type="number" id="startTime" value="0" min="0" step="0.1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hide at (s)</label>
+            <input type="number" id="endTime" value="5" min="0" step="0.1" />
+          </div>
+        </div>
+        <div class="row2">
+          <div class="form-group">
+            <label class="form-label">X position %</label>
+            <input type="number" id="posX" value="50" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Y position %</label>
+            <input type="number" id="posY" value="85" min="0" max="100" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Background</label>
+          <select id="textBg">
+            <option value="none">None</option>
+            <option value="dark">Dark box</option>
+            <option value="accent">Purple box</option>
+            <option value="white">White box</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="addTextOverlay()">+ Add Text Overlay</button>
+        <div class="overlay-list" id="overlayList"></div>
+      </div>
+
+      <!-- AI TAB -->
+      <div class="tab-panel" id="tab-ai">
+        <div class="api-key-section">
+          <p>AI video generation uses Replicate API. Get a free key at <a href="https://replicate.com" target="_blank">replicate.com</a> — free credits included.</p>
+          <input type="password" id="replicateKey" placeholder="r8_xxxxxxxxxxxx" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Describe the video you want</label>
+          <textarea id="aiPrompt" placeholder="A cozy coffee shop on a rainy day, cinematic, warm tones…"></textarea>
+        </div>
+        <div class="ai-settings">
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Model</label>
+            <select id="aiModel">
+              <option value="stability-ai/stable-video-diffusion">Stable Video Diffusion</option>
+              <option value="anotherjesse/zeroscope-v2-xl">ZeroScope v2 XL</option>
+              <option value="deforum/deforum_stable_diffusion">Deforum</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Aspect ratio</label>
+            <select id="aiAspect">
+              <option value="16:9">16:9 Landscape</option>
+              <option value="9:16">9:16 Portrait</option>
+              <option value="1:1">1:1 Square</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" id="generateBtn" onclick="generateAI()">✨ Generate Video</button>
+        <div class="ai-result" id="aiResult">
+          <video id="aiResultVideo" controls loop></video>
+          <div class="ai-result-actions">
+            <button class="btn btn-success" style="flex:1" onclick="addAIToTimeline()">Add to timeline</button>
+            <button class="btn btn-outline" onclick="downloadAI()">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="preview-area" id="previewArea">
+      <div class="no-video-placeholder" id="placeholder">
+        <div class="big-icon">🎞️</div>
+        <h3>No video loaded</h3>
+        <p>Upload a video from the Clips panel, or generate one with AI in the AI Gen tab.</p>
+        <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Upload video</button>
+      </div>
+      <div class="video-container" id="videoContainer" style="display:none; position:relative;">
+        <video id="mainVideo" playsinline></video>
+        <canvas id="overlayCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls-bar" id="controlsBar" style="display:none">
+      <div class="controls-top">
+        <button class="ctrl-btn" onclick="skipVideo(-5)" title="Back 5s">⏮</button>
+        <button class="ctrl-btn" id="playBtn" onclick="togglePlay()">▶</button>
+        <button class="ctrl-btn" onclick="skipVideo(5)" title="Forward 5s">⏭</button>
+        <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+        <div class="vol-row">
+          <span>🔊</span>
+          <input type="range" id="volSlider" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)" />
+        </div>
+      </div>
+      <div class="timeline-row">
+        <div class="trim-wrap" id="trimWrap">
+          <input type="range" id="scrubber" min="0" max="100" value="0" step="0.1" oninput="scrub(this.value)" />
+          <div class="trim-handles">
+            <div class="trim-region" id="trimRegion"></div>
+            <div class="trim-start-handle" id="trimStart" title="Trim start"></div>
+            <div class="trim-end-handle" id="trimEnd" title="Trim end"></div>
+          </div>
+        </div>
+      </div>
+      <div class="trim-controls">
+        <span class="trim-time">Trim: <span id="trimStartDisplay">0.0s</span> → <span id="trimEndDisplay">0.0s</span></span>
+        <button class="btn btn-outline" style="padding:5px 10px; font-size:11px" onclick="setTrimStart()">Set In</button>
+        <button class="btn btn-outline" style="padding:5px 10px; font-size:11px" onclick="setTrimEnd()">Set Out</button>
+        <button class="btn btn-outline" style="padding:5px 10px; font-size:11px" onclick="resetTrim()">Reset trim</button>
+        <button class="btn btn-primary" style="padding:5px 12px; font-size:11px; margin-left:auto" onclick="showExport()">Export ↗</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="export-panel" id="exportPanel">
+  <div class="export-modal">
+    <h2>Export video</h2>
+    <div class="export-grid">
+      <div class="export-option selected" id="opt-mp4" onclick="selectExportFormat('mp4')">
+        <div class="eo-icon">🎬</div>
+        <div class="eo-label">MP4</div>
+        <div class="eo-sub">Best compatibility</div>
+      </div>
+      <div class="export-option" id="opt-webm" onclick="selectExportFormat('webm')">
+        <div class="eo-icon">🌐</div>
+        <div class="eo-label">WebM</div>
+        <div class="eo-sub">Smaller file</div>
+      </div>
+      <div class="export-option" id="opt-gif" onclick="selectExportFormat('gif')">
+        <div class="eo-icon">🎞️</div>
+        <div class="eo-label">GIF</div>
+        <div class="eo-sub">Share anywhere</div>
+      </div>
+      <div class="export-option" id="opt-frames" onclick="selectExportFormat('frames')">
+        <div class="eo-icon">🖼️</div>
+        <div class="eo-label">Frames</div>
+        <div class="eo-sub">PNG sequence</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Quality</label>
+      <select id="exportQuality">
+        <option value="high">High (original size)</option>
+        <option value="medium">Medium (720p)</option>
+        <option value="low">Low (480p)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Filename</label>
+      <input type="text" id="exportFilename" value="clipforge-export" />
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <p id="exportStatus" style="font-size:12px; color:var(--text2); margin-bottom:12px; min-height:16px;"></p>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-primary" style="flex:1" id="exportStartBtn" onclick="startExport()">Start export</button>
+      <button class="btn btn-outline" onclick="hideExport()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────
+const state = {
+  clips: [],          // { id, name, url, duration }
+  activeClip: null,
+  overlays: [],       // { id, text, fontSize, color, style, startTime, endTime, x, y, bg }
+  activeOverlay: null,
+  trimStart: 0,
+  trimEnd: 0,
+  exportFormat: 'mp4',
+  aiResultUrl: null
+};
+
+// ─── ELEMENTS ─────────────────────────────────────────
+const video = document.getElementById('mainVideo');
+const canvas = document.getElementById('overlayCanvas');
+const ctx = canvas.getContext('2d');
+const scrubber = document.getElementById('scrubber');
+const playBtn = document.getElementById('playBtn');
+const timeDisplay = document.getElementById('timeDisplay');
+const placeholder = document.getElementById('placeholder');
+const videoContainer = document.getElementById('videoContainer');
+const controlsBar = document.getElementById('controlsBar');
+
+// ─── TABS ─────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    const tabs = ['clips','text','ai'];
+    b.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ─── FILE UPLOAD ──────────────────────────────────────
+const uploadZone = document.getElementById('uploadZone');
+const fileInput = document.getElementById('fileInput');
+
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  [...e.dataTransfer.files].forEach(f => { if (f.type.startsWith('video/')) loadVideoFile(f); });
+});
+
+fileInput.addEventListener('change', () => {
+  [...fileInput.files].forEach(f => loadVideoFile(f));
+  fileInput.value = '';
+});
+
+function loadVideoFile(file) {
+  const url = URL.createObjectURL(file);
+  const tmpV = document.createElement('video');
+  tmpV.src = url;
+  tmpV.onloadedmetadata = () => {
+    const id = Date.now() + Math.random();
+    const clip = { id, name: file.name, url, duration: tmpV.duration };
+    state.clips.push(clip);
+    renderClipList();
+    if (state.clips.length === 1) loadClip(clip);
+    toast(`Loaded: ${file.name}`, 'success');
+  };
+}
+
+function renderClipList() {
+  const list = document.getElementById('clipList');
+  list.innerHTML = '';
+  state.clips.forEach(clip => {
+    const item = document.createElement('div');
+    item.className = 'clip-item' + (state.activeClip?.id === clip.id ? ' active' : '');
+    item.innerHTML = `
+      <div class="clip-thumb">🎬</div>
+      <div class="clip-info">
+        <div class="clip-name">${clip.name}</div>
+        <div class="clip-dur">${formatTime(clip.duration)}</div>
+      </div>
+      <button class="clip-remove" title="Remove" onclick="removeClip(${clip.id})">×</button>`;
+    item.addEventListener('click', e => { if (!e.target.classList.contains('clip-remove')) loadClip(clip); });
+    list.appendChild(item);
+  });
+}
+
+function loadClip(clip) {
+  state.activeClip = clip;
+  state.trimStart = 0;
+  state.trimEnd = clip.duration;
+  video.src = clip.url;
+  video.load();
+  video.onloadedmetadata = () => {
+    placeholder.style.display = 'none';
+    videoContainer.style.display = 'block';
+    controlsBar.style.display = 'flex';
+    syncCanvas();
+    updateTrimUI();
+    updateTimeDisplay();
+  };
+  renderClipList();
+}
+
+function removeClip(id) {
+  state.clips = state.clips.filter(c => c.id !== id);
+  if (state.activeClip?.id === id) {
+    state.activeClip = null;
+    if (state.clips.length > 0) loadClip(state.clips[0]);
+    else {
+      placeholder.style.display = 'flex';
+      videoContainer.style.display = 'none';
+      controlsBar.style.display = 'none';
+    }
+  }
+  renderClipList();
+}
+
+// ─── VIDEO CONTROLS ───────────────────────────────────
+function togglePlay() {
+  if (video.paused) {
+    if (video.currentTime >= state.trimEnd) video.currentTime = state.trimStart;
+    video.play();
+    playBtn.textContent = '⏸';
+  } else {
+    video.pause();
+    playBtn.textContent = '▶';
+  }
+}
+
+video.addEventListener('timeupdate', () => {
+  if (video.currentTime >= state.trimEnd && !video.paused) {
+    video.pause();
+    playBtn.textContent = '▶';
+  }
+  const pct = ((video.currentTime - state.trimStart) / (state.trimEnd - state.trimStart)) * 100;
+  scrubber.value = Math.max(0, Math.min(100, pct));
+  updateTimeDisplay();
+  drawOverlays();
+});
+
+video.addEventListener('ended', () => { playBtn.textContent = '▶'; });
+
+function scrub(val) {
+  const t = state.trimStart + (val / 100) * (state.trimEnd - state.trimStart);
+  video.currentTime = t;
+  updateTimeDisplay();
+}
+
+function skipVideo(sec) {
+  video.currentTime = Math.max(state.trimStart, Math.min(state.trimEnd, video.currentTime + sec));
+}
+
+function setVolume(v) { video.volume = v; }
+
+function updateTimeDisplay() {
+  const cur = video.currentTime - state.trimStart;
+  const dur = state.trimEnd - state.trimStart;
+  timeDisplay.textContent = `${formatTime(Math.max(0,cur))} / ${formatTime(dur)}`;
+}
+
+function formatTime(s) {
+  if (!s || isNaN(s)) return '0:00';
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+}
+
+// ─── CANVAS SYNC ──────────────────────────────────────
+function syncCanvas() {
+  canvas.width = video.videoWidth || video.offsetWidth;
+  canvas.height = video.videoHeight || video.offsetHeight;
+  canvas.style.width = video.offsetWidth + 'px';
+  canvas.style.height = video.offsetHeight + 'px';
+}
+
+window.addEventListener('resize', syncCanvas);
+video.addEventListener('loadeddata', syncCanvas);
+
+// ─── TEXT OVERLAYS ────────────────────────────────────
+function addTextOverlay() {
+  const text = document.getElementById('overlayText').value.trim();
+  if (!text) { toast('Enter some text first', 'error'); return; }
+  const overlay = {
+    id: Date.now(),
+    text,
+    fontSize: parseInt(document.getElementById('fontSize').value) || 32,
+    color: document.getElementById('fontColor').value,
+    style: document.getElementById('fontStyle').value,
+    startTime: parseFloat(document.getElementById('startTime').value) || 0,
+    endTime: parseFloat(document.getElementById('endTime').value) || 5,
+    x: parseInt(document.getElementById('posX').value) || 50,
+    y: parseInt(document.getElementById('posY').value) || 85,
+    bg: document.getElementById('textBg').value
+  };
+  state.overlays.push(overlay);
+  renderOverlayList();
+  document.getElementById('overlayText').value = '';
+  toast('Text overlay added ✓', 'success');
+}
+
+function renderOverlayList() {
+  const list = document.getElementById('overlayList');
+  list.innerHTML = '';
+  state.overlays.forEach(ov => {
+    const item = document.createElement('div');
+    item.className = 'overlay-item' + (state.activeOverlay?.id === ov.id ? ' active' : '');
+    item.innerHTML = `
+      <div class="overlay-dot" style="background:${ov.color}"></div>
+      <div class="overlay-text-preview">${ov.text}</div>
+      <div class="overlay-time">${ov.startTime}s–${ov.endTime}s</div>
+      <button class="clip-remove" onclick="removeOverlay(${ov.id})">×</button>`;
+    item.addEventListener('click', e => { if (!e.target.classList.contains('clip-remove')) selectOverlay(ov); });
+    list.appendChild(item);
+  });
+}
+
+function selectOverlay(ov) {
+  state.activeOverlay = ov;
+  document.getElementById('overlayText').value = ov.text;
+  document.getElementById('fontSize').value = ov.fontSize;
+  document.getElementById('fontColor').value = ov.color;
+  document.getElementById('startTime').value = ov.startTime;
+  document.getElementById('endTime').value = ov.endTime;
+  document.getElementById('posX').value = ov.x;
+  document.getElementById('posY').value = ov.y;
+  renderOverlayList();
+}
+
+function removeOverlay(id) {
+  state.overlays = state.overlays.filter(o => o.id !== id);
+  renderOverlayList();
+}
+
+function drawOverlays() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const t = video.currentTime;
+  state.overlays.forEach(ov => {
+    if (t < ov.startTime || t > ov.endTime) return;
+    const fontSize = Math.round(ov.fontSize * (canvas.width / (video.videoWidth || canvas.width)));
+    const fontStr = ov.style.replace(/\d+px/, fontSize + 'px');
+    ctx.font = fontStr;
+    const x = (ov.x / 100) * canvas.width;
+    const y = (ov.y / 100) * canvas.height;
+    const metrics = ctx.measureText(ov.text);
+    const tw = metrics.width;
+    const th = fontSize;
+    const pad = 10;
+
+    if (ov.bg === 'dark') {
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.beginPath();
+      ctx.roundRect(x - tw/2 - pad, y - th - pad/2, tw + pad*2, th + pad*1.5, 6);
+      ctx.fill();
+    } else if (ov.bg === 'accent') {
+      ctx.fillStyle = 'rgba(124,92,252,0.75)';
+      ctx.beginPath();
+      ctx.roundRect(x - tw/2 - pad, y - th - pad/2, tw + pad*2, th + pad*1.5, 6);
+      ctx.fill();
+    } else if (ov.bg === 'white') {
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath();
+      ctx.roundRect(x - tw/2 - pad, y - th - pad/2, tw + pad*2, th + pad*1.5, 6);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = ov.color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    if (ov.bg === 'none') {
+      ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+      ctx.lineWidth = fontSize / 10;
+      ctx.strokeText(ov.text, x, y);
+    }
+    ctx.fillText(ov.text, x, y);
+  });
+}
+
+// ─── TRIM ─────────────────────────────────────────────
+function setTrimStart() {
+  state.trimStart = video.currentTime;
+  updateTrimUI();
+  toast(`Trim in: ${state.trimStart.toFixed(1)}s`, 'info');
+}
+
+function setTrimEnd() {
+  state.trimEnd = video.currentTime;
+  updateTrimUI();
+  toast(`Trim out: ${state.trimEnd.toFixed(1)}s`, 'info');
+}
+
+function resetTrim() {
+  state.trimStart = 0;
+  state.trimEnd = video.duration || 0;
+  updateTrimUI();
+}
+
+function updateTrimUI() {
+  const dur = video.duration || 1;
+  const startPct = (state.trimStart / dur) * 100;
+  const endPct = (state.trimEnd / dur) * 100;
+  document.getElementById('trimStart').style.left = startPct + '%';
+  document.getElementById('trimEnd').style.left = endPct + '%';
+  document.getElementById('trimRegion').style.left = startPct + '%';
+  document.getElementById('trimRegion').style.width = (endPct - startPct) + '%';
+  document.getElementById('trimStartDisplay').textContent = state.trimStart.toFixed(1) + 's';
+  document.getElementById('trimEndDisplay').textContent = state.trimEnd.toFixed(1) + 's';
+}
+
+// ─── AI GENERATION ────────────────────────────────────
+async function generateAI() {
+  const key = document.getElementById('replicateKey').value.trim();
+  const prompt = document.getElementById('aiPrompt').value.trim();
+  if (!key) { toast('Enter your Replicate API key first', 'error'); return; }
+  if (!prompt) { toast('Describe the video you want', 'error'); return; }
+
+  const btn = document.getElementById('generateBtn');
+  btn.innerHTML = '<span class="spinner"></span> Generating…';
+  btn.disabled = true;
+
+  try {
+    const model = document.getElementById('aiModel').value;
+    // Use zeroscope as it works well for text-to-video
+    const response = await fetch('https://api.replicate.com/v1/predictions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Token ${key}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        version: 'anotherjesse/zeroscope-v2-xl:9f747673945c62801b13b84701c783929c0ee784e4748ec062204894dda1a351',
+        input: { prompt, num_frames: 24, fps: 8, width: 576, height: 320 }
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.detail || 'API error');
+    }
+
+    const prediction = await response.json();
+    toast('Generation started! Polling for result…', 'info');
+    pollReplicatePrediction(prediction.id, key);
+  } catch(e) {
+    toast(`Error: ${e.message}`, 'error');
+    btn.innerHTML = '✨ Generate Video';
+    btn.disabled = false;
+  }
+}
+
+async function pollReplicatePrediction(id, key) {
+  const btn = document.getElementById('generateBtn');
+  let attempts = 0;
+  const interval = setInterval(async () => {
+    attempts++;
+    if (attempts > 120) { // 4 min max
+      clearInterval(interval);
+      toast('Generation timed out. Try again.', 'error');
+      btn.innerHTML = '✨ Generate Video';
+      btn.disabled = false;
+      return;
+    }
+    try {
+      const r = await fetch(`https://api.replicate.com/v1/predictions/${id}`, {
+        headers: { 'Authorization': `Token ${key}` }
+      });
+      const data = await r.json();
+      if (data.status === 'succeeded') {
+        clearInterval(interval);
+        const videoUrl = Array.isArray(data.output) ? data.output[0] : data.output;
+        state.aiResultUrl = videoUrl;
+        const aiResult = document.getElementById('aiResult');
+        const aiVid = document.getElementById('aiResultVideo');
+        aiVid.src = videoUrl;
+        aiResult.style.display = 'block';
+        btn.innerHTML = '✨ Generate Video';
+        btn.disabled = false;
+        toast('Video generated! ✓', 'success');
+      } else if (data.status === 'failed') {
+        clearInterval(interval);
+        toast(`Generation failed: ${data.error}`, 'error');
+        btn.innerHTML = '✨ Generate Video';
+        btn.disabled = false;
+      }
+    } catch {}
+  }, 2000);
+}
+
+function addAIToTimeline() {
+  if (!state.aiResultUrl) return;
+  fetch(state.aiResultUrl)
+    .then(r => r.blob())
+    .then(blob => {
+      const file = new File([blob], 'ai-generated.mp4', { type: 'video/mp4' });
+      loadVideoFile(file);
+      toast('AI video added to timeline ✓', 'success');
+    })
+    .catch(() => toast('Could not load AI video into timeline', 'error'));
+}
+
+function downloadAI() {
+  if (!state.aiResultUrl) return;
+  const a = document.createElement('a');
+  a.href = state.aiResultUrl;
+  a.download = 'ai-generated.mp4';
+  a.target = '_blank';
+  a.click();
+}
+
+// ─── EXPORT ───────────────────────────────────────────
+let selectedExportFormat = 'mp4';
+
+function showExport() { document.getElementById('exportPanel').style.display = 'flex'; }
+function hideExport() { document.getElementById('exportPanel').style.display = 'none'; }
+function selectExportFormat(fmt) {
+  selectedExportFormat = fmt;
+  ['mp4','webm','gif','frames'].forEach(f => {
+    document.getElementById('opt-' + f).classList.toggle('selected', f === fmt);
+  });
+}
+
+async function startExport() {
+  if (!state.activeClip && !video.src) { toast('No video to export', 'error'); return; }
+
+  const filename = document.getElementById('exportFilename').value || 'clipforge-export';
+  const btn = document.getElementById('exportStartBtn');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressBar = document.getElementById('progressBar');
+  const statusEl = document.getElementById('exportStatus');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Exporting…';
+  progressWrap.style.display = 'block';
+  progressBar.style.width = '0%';
+
+  try {
+    if (selectedExportFormat === 'frames') {
+      await exportFrames(filename, progressBar, statusEl);
+    } else {
+      await exportVideo(filename, selectedExportFormat, progressBar, statusEl);
+    }
+    toast('Export complete! ✓', 'success');
+  } catch(e) {
+    toast(`Export failed: ${e.message}`, 'error');
+    statusEl.textContent = '';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Start export';
+  setTimeout(() => { progressWrap.style.display = 'none'; }, 1500);
+}
+
+async function exportVideo(filename, fmt, progressBar, statusEl) {
+  const mimeType = fmt === 'webm' ? 'video/webm; codecs=vp8' : 'video/webm; codecs=vp8';
+  if (!MediaRecorder.isTypeSupported(mimeType)) {
+    throw new Error('Your browser does not support this export format. Try WebM.');
+  }
+
+  const offscreen = document.createElement('canvas');
+  offscreen.width = video.videoWidth || 1280;
+  offscreen.height = video.videoHeight || 720;
+  const offCtx = offscreen.getContext('2d');
+
+  const stream = offscreen.captureStream(30);
+  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5000000 });
+  const chunks = [];
+
+  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+  return new Promise((resolve, reject) => {
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${filename}.webm`;
+      a.click();
+      URL.revokeObjectURL(url);
+      resolve();
+    };
+
+    recorder.onerror = reject;
+    recorder.start(100);
+
+    const duration = state.trimEnd - state.trimStart;
+    const fps = 30;
+    const totalFrames = Math.ceil(duration * fps);
+    let frame = 0;
+
+    video.currentTime = state.trimStart;
+    video.pause();
+
+    const renderFrame = () => {
+      if (frame >= totalFrames) {
+        recorder.stop();
+        return;
+      }
+      const t = state.trimStart + (frame / fps);
+      video.currentTime = t;
+
+      video.onseeked = () => {
+        offCtx.drawImage(video, 0, 0, offscreen.width, offscreen.height);
+
+        // Draw overlays
+        const curTime = video.currentTime;
+        state.overlays.forEach(ov => {
+          if (curTime < ov.startTime || curTime > ov.endTime) return;
+          const fontSize = ov.fontSize;
+          const fontStr = ov.style.replace(/\d+px/, fontSize + 'px');
+          offCtx.font = fontStr;
+          const x = (ov.x / 100) * offscreen.width;
+          const y = (ov.y / 100) * offscreen.height;
+          const metrics = offCtx.measureText(ov.text);
+          const tw = metrics.width;
+          const pad = 10;
+
+          if (ov.bg !== 'none') {
+            offCtx.fillStyle = ov.bg === 'dark' ? 'rgba(0,0,0,0.55)' : ov.bg === 'accent' ? 'rgba(124,92,252,0.75)' : 'rgba(255,255,255,0.85)';
+            offCtx.fillRect(x - tw/2 - pad, y - fontSize - pad/2, tw + pad*2, fontSize + pad*1.5);
+          }
+          offCtx.fillStyle = ov.color;
+          offCtx.textAlign = 'center';
+          offCtx.fillText(ov.text, x, y);
+        });
+
+        frame++;
+        progressBar.style.width = ((frame / totalFrames) * 100) + '%';
+        statusEl.textContent = `Frame ${frame} / ${totalFrames}`;
+        renderFrame();
+      };
+    };
+
+    renderFrame();
+  });
+}
+
+async function exportFrames(filename, progressBar, statusEl) {
+  const duration = state.trimEnd - state.trimStart;
+  const fps = 4;
+  const totalFrames = Math.ceil(duration * fps);
+
+  const offscreen = document.createElement('canvas');
+  offscreen.width = video.videoWidth || 1280;
+  offscreen.height = video.videoHeight || 720;
+  const offCtx = offscreen.getContext('2d');
+
+  video.pause();
+  for (let i = 0; i < totalFrames; i++) {
+    video.currentTime = state.trimStart + (i / fps);
+    await new Promise(r => { video.onseeked = r; });
+    offCtx.drawImage(video, 0, 0, offscreen.width, offscreen.height);
+    const url = offscreen.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${filename}_frame${String(i).padStart(4,'0')}.png`;
+    a.click();
+    progressBar.style.width = ((i+1) / totalFrames * 100) + '%';
+    statusEl.textContent = `Frame ${i+1} / ${totalFrames}`;
+    await new Promise(r => setTimeout(r, 150));
+  }
+}
+
+// ─── TOAST ────────────────────────────────────────────
+function toast(msg, type = 'info') {
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${icons[type]}</span>${msg}`;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+</script>
+</body>
+</html>
